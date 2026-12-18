@@ -88,9 +88,23 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             </p>
           </div>
 
-          <div className="flex items-center gap-3">
+                <div className="flex items-center gap-3">
             <button
               onClick={onNavigateToSpaces}
               className="px-4 py-2.5 rounded-xl text-xs font-bold bg-white/10 hover:bg-white/20 text-white border border-white/15 backdrop-blur-md transition-all active:scale-95"
             >
               Monitor Bays
+            </button>
+            <button
+              onClick={onOpenRecordMovement}
+              className="px-4 py-2.5 rounded-xl text-xs font-bold bg-teal-500 hover:bg-teal-400 text-slate-950 transition-all active:scale-95"
+            >
+              Record Entry / Exit
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
