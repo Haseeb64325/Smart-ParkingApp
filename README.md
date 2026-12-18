@@ -1,107 +1,76 @@
-# SmartPark (Flutter) – Modern Parking & Live Monitoring
+# SmartPark - Modern Parking & Live Monitoring Dashboard
 
-Flutter version of the SmartPark dashboard: live vehicle tracking, parking bay monitoring, movement logs, revenue and analytics, with an animated opening video. One codebase for Android, iOS and web.
+A parking operations dashboard built with React, TypeScript, Vite and Tailwind CSS. It shows live bay occupancy, records vehicle entries and exits, calculates parking fees, and presents activity and revenue reports. It opens with an animated intro video with music.
 
-> **Status:** this README describes the planned Flutter structure. The existing SmartPark project is a React web app; the Flutter code still needs to be created. Packages and folder names below are suggestions, so change them to fit your final code.
+The app runs fully in the browser with built-in demo data. No backend or API key is needed.
 
 ## Features
 
 - Opening intro video with music (skippable)
-- Dashboard: occupancy, free bays, entries/exits today
-- Interactive parking map grouped by zone
-- Auto Car Sense: simulated plate-recognition gates with automatic timestamps
-- Live monitoring, vehicle management, movement history, plate search
-- Reports, revenue and payments, notifications, staff, settings
-- Light and dark themes, responsive layout (phone and tablet)
+- Dashboard with occupancy, entries/exits today and a zone-based parking map
+- Live Monitoring of bays (mark bays available or under maintenance)
+- Vehicle Management: record entry, check out, search plates, movement details
+- Reports & Analytics: peak hours, average stay, utilization
+- Revenue & Payments: fee calculator per vehicle type, receipts, CSV export
+- Notifications, Staff Management, Settings
+- Light and dark theme, responsive layout with mobile bottom navigation
+- Data is saved in the browser (localStorage); Settings has a reset button
 
-## Requirements
+## Run in GitHub Codespaces
 
-- Flutter SDK 3.x (run `flutter --version`)
-- Android Studio (Android SDK) and/or Xcode for iOS
-- A phone or emulator
+1. Open the repository on GitHub, press **Code > Codespaces > Create codespace on main**.
+2. Wait for the setup. It installs packages and starts the app automatically.
+3. Open the **Ports** tab and click the globe icon next to port **3000**.
 
-Check your setup with `flutter doctor`.
-
-## Getting Started
+If it does not start by itself, run this in the terminal:
 
 ```bash
-flutter create smartpark
-cd smartpark
-# copy the lib/, assets/ and pubspec.yaml from this project, then:
-flutter pub get
-flutter run
+npm install
+npm run dev
 ```
 
-## Suggested Packages
+## Run on your computer
 
-Add with `flutter pub add <name>`:
+Requirements: Node.js 20 or newer.
 
-| Package | Use |
+```bash
+npm install
+npm run dev      # http://localhost:3000
+```
+
+| Command | Purpose |
 | --- | --- |
-| `video_player` | Opening intro video |
-| `provider` or `flutter_riverpod` | State management |
-| `fl_chart` | Analytics charts |
-| `google_fonts` | Typography |
-| `shared_preferences` | Save settings and theme locally |
-| `intl` | Dates, durations, currency |
+| `npm run dev` | Start the dev server on port 3000 |
+| `npm run build` | Production build into `dist/` |
+| `npm run preview` | Preview the production build |
+| `npm run lint` | Type-check with TypeScript |
 
-## Suggested Structure
+## Project structure
 
 ```
-lib/
-  main.dart             App entry, theme, routes
-  screens/              dashboard, spaces, auto_sense, movements,
-                        revenue, staff, settings, intro_splash
-  widgets/              bay_tile, plate_badge, stat_card, nav bars
-  models/               vehicle, bay, movement
-  services/             demo data now, real API later
-assets/
-  video/intro.mp4       Opening video
-  images/               Logo and icons
+public/intro.mp4        Opening video
+src/
+  main.tsx              Entry point (shows the intro first)
+  App.tsx               App shell, state, navigation
+  types.ts              Shared types
+  models/               OOP domain layer (see OOP_DESIGN.md)
+    ParkingSpaceModel.ts  Bay: occupy(), release(), toggleAvailability()
+    VehicleMovementModel.ts  Parking session and fee calculation
+    Vehicle.ts          Abstract Vehicle and Sedan, SUV, EV, Van, Truck
+    ParkingLot.ts       Coordinates bays and sessions
+  components/           Views, modals, navigation, IntroSplash
+  data/mockData.ts      Demo data and fee helpers
 ```
 
-## Opening Intro
+## Object-oriented design
 
-1. Put `intro.mp4` in `assets/video/`.
-2. Declare it in `pubspec.yaml`:
-   ```yaml
-   flutter:
-     assets:
-       - assets/video/intro.mp4
-       - assets/images/
-   ```
-3. Play it full screen with `VideoPlayerController.asset('assets/video/intro.mp4')` on the first screen. Navigate to the dashboard when the video ends or when the user taps **Skip**. Add a fallback so the app opens even if the video fails to load.
+The business logic uses classes with encapsulation, abstraction, inheritance and polymorphism. Different vehicle types pay different hourly rates. Details are in [OOP_DESIGN.md](OOP_DESIGN.md).
 
-## Build the APK
+## Deploy
 
-```bash
-flutter build apk --release                 # one universal APK
-flutter build apk --split-per-abi           # smaller APKs per CPU type
-flutter build appbundle --release           # .aab for the Play Store
-```
-
-Output: `build/app/outputs/flutter-apk/app-release.apk`
-
-### App name, id and icon
-
-- Name: `android/app/src/main/AndroidManifest.xml` (`android:label`)
-- Package id: `applicationId` in `android/app/build.gradle`
-- Icon: use the `flutter_launcher_icons` package with your logo
-
-### Signing for the Play Store
-
-1. Create a keystore: `keytool -genkey -v -keystore smartpark.jks -keyalg RSA -keysize 2048 -validity 10000 -alias smartpark`
-2. Reference it in `android/key.properties` and `android/app/build.gradle`.
-3. Keep the keystore and passwords safe and **never commit them to Git**. You need the same key for every update.
-
-## Build for Other Platforms
-
-```bash
-flutter build web --release
-flutter build ios --release     # requires macOS and Xcode
-```
+Run `npm run build` and upload the `dist/` folder to any static host such as Netlify, Vercel or GitHub Pages.
 
 ## Notes
 
-- The app starts with demo data. To use real data, replace the code in `services/` with API calls.
-- Never put secret API keys in the app code. Anything shipped in an APK can be extracted, so keep secrets on a server.
+- To change the intro video, replace `public/intro.mp4`.
+- If a browser blocks sound on autoplay, the intro plays muted and shows a **Tap for sound** button.
